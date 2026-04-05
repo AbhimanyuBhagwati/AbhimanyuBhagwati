@@ -18,9 +18,7 @@ I build AI systems that handle real workloads — multi-agent routing, fine-tune
 about_me = {
     "role":     "Generative AI Engineer",
     "focus":    ["Multi-Agent Systems", "RAG", "LLM Fine-tuning", "AI Infrastructure"],
-    "stack":    ["Python", "LangChain", "NeMo", "Rust", "Kubernetes"],
-    "built":    "17x throughput · 500K daily interactions · 93% RAGAS accuracy",
-    "open_to":  "AI Platform / ML Infrastructure roles",
+    "stack":    ["Python", "LangChain", "NeMo", "Rust", "Kubernetes"]
 }
 ```
 
