@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Turn the variable fonts into small glyph tables the SVG builders can use.
+"""Turn fonts into small glyph tables the SVG builders can use.
 
-Dev-time only: needs `pip install fonttools uharfbuzz` and the three OFL fonts
-(Space Grotesk, Inter, JetBrains Mono from github.com/google/fonts).
+Dev-time only: needs `pip install fonttools uharfbuzz`, TeX Gyre Heros
+(heros/texgyreheros-{regular,bold}.otf from ctan.org/pkg/tex-gyre-heros) and
+JetBrains Mono (github.com/google/fonts) in the font directory.
 
     python scripts/extract_glyphs.py /path/to/font/dir
 
@@ -26,25 +27,23 @@ from fontTools.varLib.instancer import instantiateVariableFont
 OUT = Path(__file__).resolve().parent / "fonts"
 EM = 1000
 
+# style: (file, variable-font axes or None for a static font)
 STYLES = {
-    "display": ("SpaceGrotesk[wght].ttf", {"wght": 700}),
-    "display-medium": ("SpaceGrotesk[wght].ttf", {"wght": 500}),
-    "sans": ("Inter[opsz,wght].ttf", {"wght": 400, "opsz": 14}),
-    "sans-medium": ("Inter[opsz,wght].ttf", {"wght": 500, "opsz": 14}),
-    "sans-semibold": ("Inter[opsz,wght].ttf", {"wght": 600, "opsz": 14}),
+    "heros": ("heros/texgyreheros-regular.otf", None),
+    "heros-bold": ("heros/texgyreheros-bold.otf", None),
     "mono": ("JetBrainsMono[wght].ttf", {"wght": 400}),
-    "mono-bold": ("JetBrainsMono[wght].ttf", {"wght": 700}),
 }
 
-EXTRA = "·•→←↗↳×−–—‘’“”…✓✔★▋█│─╭╮╰╯●○◆▸▶❯›‹≈±°%λ✦⚡"
+EXTRA = "·•×−–—‘’“”…±°%é"
 CHARS = [chr(c) for c in range(32, 127)] + list(EXTRA)
 NO_LIGATURES = {"liga": False, "calt": False, "clig": False, "dlig": False}
 
 
 def extract(font_dir: Path, style: str, filename: str, axes: dict) -> dict:
     path = font_dir / filename
-    var = TTFont(path)
-    font = instantiateVariableFont(var, axes, updateFontNames=False)
+    font = TTFont(path)
+    if axes:
+        font = instantiateVariableFont(font, axes, updateFontNames=False)
     upm = font["head"].unitsPerEm
     scale = EM / upm
     cmap = font.getBestCmap()
@@ -63,7 +62,8 @@ def extract(font_dir: Path, style: str, filename: str, axes: dict) -> dict:
     # Kerning: shape each pair and compare with the glyphs' own advances.
     blob = hb.Blob.from_file_path(str(path))
     hb_font = hb.Font(hb.Face(blob))
-    hb_font.set_variations(axes)
+    if axes:
+        hb_font.set_variations(axes)
 
     def advances(text):
         buf = hb.Buffer()
