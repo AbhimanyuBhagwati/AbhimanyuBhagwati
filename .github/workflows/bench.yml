@@ -1,0 +1,55 @@
+name: Refresh the bench
+
+# Once a day: fetch the figures that change, check every quoted figure against
+# the README it comes from, redraw the page and commit it if anything changed.
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # every day at 06:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/bench.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bench
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch live figures
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: python3 scripts/live.py
+
+      - name: Check every quoted figure against its README
+        run: python3 scripts/verify.py
+
+      - name: Draw the page
+        run: python3 scripts/build.py
+
+      - name: Commit it if it changed
+        run: |
+          git add -A assets data README.md
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh live figures"
+          git push
+
+      - name: Fail if a figure no longer matches its source
+        run: python3 scripts/verify.py --check
