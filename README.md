@@ -69,7 +69,7 @@ Dec 2021 – Jun 2023
 
 <p><a href="https://github.com/AbhimanyuBhagwati?tab=repositories"><picture><source media="(max-width: 681px), (min-width: 768px) and (max-width: 969px)" srcset="assets/plate-live-n.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/plate-live-w-dark.svg"><img src="assets/plate-live-w-light.svg" width="100%" alt="Section 6: Live. Refreshed daily by a github action."></picture></a></p>
 
-<p align="center"><a href="https://github.com/AbhimanyuBhagwati?tab=repositories"><picture><source media="(max-width: 681px), (min-width: 768px) and (max-width: 969px)" srcset="assets/live-n.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/live-w-dark.svg"><img src="assets/live-w-light.svg" width="100%" alt="228 public contributions in the last 53 weeks, shown as a matrix of lamps. Latest pushes: roomprint (27 Dec), beltway-barons (26 Dec), solgrave (26 Dec), blindfold (24 Dec). Self-test: 81 of 81 figures on this page match the README they come from, checked 28 Dec 2026. Updated 28 Dec 2026."></picture></a></p>
+<p align="center"><a href="https://github.com/AbhimanyuBhagwati?tab=repositories"><picture><source media="(max-width: 681px), (min-width: 768px) and (max-width: 969px)" srcset="assets/live-n.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/live-w-dark.svg"><img src="assets/live-w-light.svg" width="100%" alt="228 public contributions in the last 53 weeks, shown as a matrix of lamps. Latest pushes: roomprint (27 Dec), beltway-barons (26 Dec), solgrave (26 Dec), blindfold (24 Dec). Self-test: 81 of 81 figures on this page match the README they come from, checked 29 Dec 2026. Updated 29 Dec 2026."></picture></a></p>
 
 <details>
 <summary>This page as text and links</summary>
