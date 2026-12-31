@@ -1,0 +1,56 @@
+name: Look after the town
+
+# Once a day: see which repositories were pushed to lately (their flags go up), check every quoted
+# figure against the README it comes from, and commit the page if it changed.
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # every day at 06:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "town/words.py"
+      - ".github/workflows/town.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: town
+  cancel-in-progress: false
+
+jobs:
+  look-after:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: See what was pushed lately
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: python3 scripts/live.py
+
+      - name: Check every quoted figure against its README
+        run: python3 scripts/verify.py
+
+      - name: Write the page
+        run: python3 scripts/build.py
+
+      - name: Commit it if the page changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "No change."
+            exit 0
+          fi
+          git add README.md data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: raise and lower the flags"
+          git push
+
+      - name: Fail if a figure no longer matches its source
+        run: python3 scripts/verify.py --check

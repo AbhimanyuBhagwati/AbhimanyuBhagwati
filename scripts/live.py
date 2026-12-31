@@ -2,12 +2,14 @@
 """Fetch the figures that change and write data/live.json.
 
 - public contributions per day for the last year (GitHub GraphQL, needs a token)
-- the repositories pushed to most recently (GitHub REST)
+- when each public repository was last pushed to (GitHub REST), which decides whose flag is up
 - the current versions of the three packages on PyPI
+
+The town uses the first two; my portfolio site reads this file too, and uses all three.
 
 In GitHub Actions the token is GITHUB_TOKEN. On my own machine, with no token
 set, it asks the `gh` command line tool for one. Anything that cannot be
-fetched keeps its last value, so a network hiccup never blanks the panel.
+fetched keeps its last value, so a network hiccup never blanks the page.
 """
 from __future__ import annotations
 
@@ -90,9 +92,10 @@ def main() -> int:
         problems.append(f"activity: {e}")
 
     try:
-        repos = get(f"https://api.github.com/users/{LOGIN}/repos?sort=pushed&per_page=20&type=owner", tok)
-        live["pushes"] = [{"repo": r["name"], "date": r["pushed_at"][:10]}
-                          for r in repos if not r["fork"] and r["name"] != LOGIN][:5]
+        repos = get(f"https://api.github.com/users/{LOGIN}/repos?sort=pushed&per_page=100&type=owner", tok)
+        live["pushed"] = {r["name"]: r["pushed_at"][:10] for r in repos
+                          if not r["fork"] and not r["private"] and r["name"] != LOGIN}
+        live["pushes"] = [{"repo": k, "date": v} for k, v in live["pushed"].items()][:5]
     except Exception as e:
         problems.append(f"pushes: {e}")
 
@@ -103,13 +106,12 @@ def main() -> int:
         except Exception as e:
             problems.append(f"pypi {pkg}: {e}")
     live["pypi"] = pypi
-
     live["generated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(live, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     cal = live.get("calendar", {})
     print(f"live: {cal.get('total', '?')} contributions over {len(cal.get('weeks', []))} weeks, "
-          f"{len(live.get('pushes', []))} latest pushes, PyPI {live['pypi']}")
+          f"{len(live.get('pushed', {}))} public repositories")
     for p in problems:
         print("  could not refresh", p)
     return 0

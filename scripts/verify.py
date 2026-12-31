@@ -2,9 +2,8 @@
 """The page's self-test.
 
 Downloads the README of every project the page quotes and checks that each
-quoted figure (bench/data.py, CLAIMS) is still in it, word for word. Also checks
-that the course's video list still matches the film strip. Writes
-data/selftest.json, which the Live panel shows.
+quoted figure (CLAIMS in bench/data.py and town/words.py) is still in it, word
+for word. Writes data/selftest.json, which the foot of the page quotes.
 
   python3 scripts/verify.py           run the test and write the result (always exits 0)
   python3 scripts/verify.py --check   exit 1 if the last result has a failure
@@ -12,7 +11,6 @@ data/selftest.json, which the Live panel shows.
 """
 from __future__ import annotations
 
-import collections
 import datetime
 import json
 import re
@@ -21,7 +19,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "town")]
+import words  # noqa: E402
 from bench import data  # noqa: E402
 
 OUT = ROOT / "data" / "selftest.json"
@@ -40,16 +39,10 @@ def readme(repo: str, local: Path | None) -> str:
         return r.read().decode("utf-8")
 
 
-def course_reel(text: str) -> str:
-    """The Kind column of the course's video tables, in order, one letter per video."""
-    letter = {name: code for code, name, _ in data.COURSE["kinds"]}
-    kinds = re.findall(r"^\| \[.+?\]\(.+?\) \| (.+?) \| \d+:\d+ \|$", text, re.M)
-    return "".join(letter.get(k, "?") for k in kinds)
-
-
 def run(local: Path | None) -> dict:
     failed, total, unread = [], 0, []
-    for repo, needles in data.CLAIMS.items():
+    claims = {r: data.CLAIMS.get(r, []) + words.CLAIMS.get(r, []) for r in words.PLACES}
+    for repo, needles in claims.items():
         try:
             text = squash(readme(repo, local))
         except Exception as e:  # network trouble is not a wrong figure: report it separately
@@ -59,15 +52,9 @@ def run(local: Path | None) -> dict:
             total += 1
             if squash(n) not in text:
                 failed.append({"repo": repo, "quote": n})
-        if repo == data.COURSE["repo"]:
-            total += 1
-            want = data.COURSE["reel"].replace(" ", "")
-            got = course_reel(readme(repo, local))
-            if got != want:
-                failed.append({"repo": repo, "quote": f"video kinds in order: page has {dict(collections.Counter(want))}, README has {dict(collections.Counter(got))}"})
     return {"checked": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
             "total": total, "passed": total - len(failed), "failed": failed, "unread": unread,
-            "repos": len(data.CLAIMS) - len(unread)}
+            "repos": len(claims) - len(unread)}
 
 
 def main() -> int:
