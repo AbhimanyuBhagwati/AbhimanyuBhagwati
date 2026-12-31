@@ -148,4 +148,4 @@ Dec 2021 – Jun 2023
 
 ---
 
-<sub>The town is modelled, lit and animated by Python scripts in Blender, in [`town/`](town). Once a day a job checks which flags should be up, and that all 91 figures quoted from my projects still stand in their READMEs. 228 public contributions in the last year.</sub>
+<sub>The town is modelled, lit and animated by Python scripts in Blender, in [`town/`](town). Once a day a job checks which flags should be up, and that all 91 figures quoted from my projects still stand in their READMEs. 229 public contributions in the last year.</sub>
